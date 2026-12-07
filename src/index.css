@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --font-montreal: "Neue Montreal", sans-serif;
+  --font-sans: "Neue Montreal", sans-serif;
+}
+
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/Neue Montreal Light 300.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/Neue Montreal Light Italic 300.otf') format('opentype');
+  font-weight: 300;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/Neue Montreal Regular 400.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/Neue Montreal Italic 400.otf') format('opentype');
+  font-weight: 400;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/Neue Montreal Medium 500.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/Neue Montreal Medium Italic 500.otf') format('opentype');
+  font-weight: 500;
+  font-style: italic;
+}
+
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/Neue Montreal Bold 700.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Neue Montreal';
+  src: url('/fonts/Neue Montreal Bold Italic 700.otf') format('opentype');
+  font-weight: 700;
+  font-style: italic;
+}
