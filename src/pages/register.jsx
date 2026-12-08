@@ -4,6 +4,7 @@ import { FcGoogle } from 'react-icons/fc';
 import { FaFacebookF } from 'react-icons/fa';
 import { FiAlertCircle } from 'react-icons/fi';
 import { useAuth } from '../hooks/useAuth';
+import { startSocialLogin } from '../services/socialAuth';
 import registerImage from '../assets/register.png';
 
 export default function Register() {
@@ -139,7 +140,7 @@ export default function Register() {
                         <button
                             type="button"
                             className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-xl text-sm font-medium text-stone-700 transition-all"
-                            onClick={() => window.location.href = `${import.meta.env.VITE_BASE_URL}/google`}
+                            onClick={() => startSocialLogin('google')}
                         >
                             <FcGoogle className="text-lg" />
                             Sign in with Google
@@ -147,6 +148,7 @@ export default function Register() {
                         <button
                             type="button"
                             className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-xl text-sm font-medium text-stone-700 transition-all"
+                            onClick={() => startSocialLogin('facebook')}
                         >
                             <FaFacebookF className="text-blue-600 text-base" />
                             Sign in with Facebook

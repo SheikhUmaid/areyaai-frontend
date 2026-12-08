@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
 import { FaFacebookF } from 'react-icons/fa';
+import { startSocialLogin } from '../services/socialAuth';
 import continueImg from '../assets/continue.png';
 
 export default function MobileAuth() {
@@ -33,7 +34,7 @@ export default function MobileAuth() {
                     <button
                         type="button"
                         className="w-full flex items-center justify-center gap-3 py-3.5 px-4 bg-black hover:bg-stone-900 text-white rounded-xl text-sm font-medium transition-all shadow-md"
-                        onClick={() => window.location.href = `${import.meta.env.VITE_BASE_URL}/google`}
+                        onClick={() => startSocialLogin('google')}
                     >
                         <FcGoogle className="text-[18px]" />
                         Continue with Google
@@ -42,6 +43,7 @@ export default function MobileAuth() {
                     <button
                         type="button"
                         className="w-full flex items-center justify-center gap-3 py-3.5 px-4 bg-stone-50 hover:bg-stone-100 border border-stone-100 rounded-xl text-sm font-medium text-stone-700 transition-all shadow-sm"
+                        onClick={() => startSocialLogin('facebook')}
                     >
                         <FaFacebookF className="text-blue-600 text-[17px]" />
                         Continue with Facebook

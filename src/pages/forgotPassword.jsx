@@ -69,7 +69,7 @@ export default function ForgotPassword() {
                             </div>
                             <h2 className="text-2xl font-bold text-stone-900 mb-3">Check your email</h2>
                             <p className="text-sm text-stone-500 leading-relaxed mb-8">
-                                We've sent a password reset link to <br/><span className="font-semibold text-stone-700">{email}</span>
+                                If an account exists for <br/><span className="font-semibold text-stone-700">{email}</span>,<br/> we've sent it a password reset link. It's valid for 15 minutes.
                             </p>
                             <p className="text-xs text-stone-400">
                                 Didn't receive the email? Check your spam folder or try again later.

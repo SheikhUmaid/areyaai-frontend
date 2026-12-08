@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
 import { FaFacebookF } from 'react-icons/fa';
 import { useAuth } from '../hooks/useAuth';
+import { startSocialLogin, socialLoginErrorMessage } from '../services/socialAuth';
 import loginImage from '../assets/login.png';
 
 export default function Login() {
     const navigate = useNavigate();
     const { login, isLoading } = useAuth();
-    const [formError, setFormError] = useState(null);
+    const [searchParams] = useSearchParams();
+    // A failed Google/Facebook login comes back as /login?error=<code>
+    const [formError, setFormError] = useState(() => socialLoginErrorMessage(searchParams.get('error')));
 
     const [formData, setFormData] = useState({
         email: "",
@@ -120,7 +123,7 @@ export default function Login() {
                         <button
                             type="button"
                             className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-xl text-sm font-medium text-stone-700 transition-all"
-                            onClick={() => window.location.href = `http://localhost:3000/google`}
+                            onClick={() => startSocialLogin('google')}
                         >
                             <FcGoogle className="text-lg" />
                             Sign in with Google
@@ -128,6 +131,7 @@ export default function Login() {
                         <button
                             type="button"
                             className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-xl text-sm font-medium text-stone-700 transition-all"
+                            onClick={() => startSocialLogin('facebook')}
                         >
                             <FaFacebookF className="text-blue-600 text-base" />
                             Sign in with Facebook
