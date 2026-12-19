@@ -20,6 +20,7 @@ import SearchPage from "./pages/searchPage";
 import TrendingPage from "./pages/trendingPage";
 import SavedPage from "./pages/savedPage";
 import ProfilePage from "./pages/profilePage";
+import PolicyPage from "./pages/PolicyPage";
 import AboutPage from "./pages/aboutPage";
 
 // Components
@@ -39,6 +40,9 @@ function AppInner() {
     <Routes>
         {/* Public Out-of-Shell Routes */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/privacy-policy" element={<PolicyPage page="privacy" />} />
+        <Route path="/terms" element={<PolicyPage page="terms" />} />
+        <Route path="/data-deletion" element={<PolicyPage page="deletion" />} />
         <Route path="/login" element={<Login />} />
         <Route path="/mobile-auth" element={<MobileAuth />} />
         <Route path="/register" element={<Register />} />

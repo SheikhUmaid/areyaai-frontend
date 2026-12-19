@@ -1,10 +1,9 @@
 import Brand from '../components/Brand'
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FcGoogle } from 'react-icons/fc';
+import SocialLogin from '../components/SocialLogin';
 import { FiAlertCircle } from 'react-icons/fi';
 import { useAuth } from '../hooks/useAuth';
-import { startSocialLogin } from '../services/socialAuth';
 import registerImage from '../assets/register.png';
 
 export default function Register() {
@@ -56,7 +55,7 @@ export default function Register() {
                     {formError && (
                         <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-sm text-red-600 flex items-start gap-2">
                             <FiAlertCircle className="mt-0.5 shrink-0" />
-                            <span>{formError}</span>
+                            <span role="alert">{formError}</span>
                         </div>
                     )}
 
@@ -136,18 +135,7 @@ export default function Register() {
                         </span>
                     </div>
 
-                    {/* Social Auth Buttons */}
-                    <div className="space-y-3">
-                        <button
-                            type="button"
-                            className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-xl text-sm font-medium text-stone-700 transition-all"
-                            onClick={() => startSocialLogin('google')}
-                        >
-                            <FcGoogle className="text-lg" />
-                            Sign in with Google
-                        </button>
-
-                    </div>
+                    <SocialLogin />
 
                     {/* Footer Link */}
                     <p className="text-center text-xs text-stone-500 mt-8">

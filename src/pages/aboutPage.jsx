@@ -1,3 +1,4 @@
+import PolicyLinks from '../components/PolicyLinks'
 import Brand from '../components/Brand'
 import InstallButton from '../components/InstallButton'
 import { Link } from 'react-router-dom'
@@ -14,6 +15,7 @@ export default function AboutPage() {
         <Link to="/explore" className="rounded-full bg-stone-950 px-5 py-2 text-white">Explore prompts</Link>
         <InstallButton />
       </div>
+      <div className="mt-10"><PolicyLinks /></div>
     </main>
   )
 }

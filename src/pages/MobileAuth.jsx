@@ -1,17 +1,16 @@
 import Brand from '../components/Brand'
 import { useNavigate } from 'react-router-dom';
-import { FcGoogle } from 'react-icons/fc';
-import { startSocialLogin } from '../services/socialAuth';
+import SocialLogin from '../components/SocialLogin';
 import continueImg from '../assets/continue.png';
 
 export default function MobileAuth() {
     const navigate = useNavigate();
 
     return (
-        <div className="h-dvh w-full flex flex-col bg-white font-sans text-stone-900 select-none overflow-hidden">
+        <div className="min-h-dvh w-full flex flex-col bg-white font-sans text-stone-900">
 
             {/* Top Black Section with Image */}
-            <div className="relative h-[45%] w-full bg-black rounded-b-[40px] overflow-hidden">
+            <div className="relative h-[28dvh] max-h-72 w-full bg-black rounded-b-[40px] overflow-hidden">
                 <img
                     src={continueImg}
                     alt="Join creators"
@@ -31,17 +30,7 @@ export default function MobileAuth() {
 
                 {/* Buttons */}
                 <div className="space-y-4">
-                    <button
-                        type="button"
-                        className="w-full flex items-center justify-center gap-3 py-3.5 px-4 bg-black hover:bg-stone-900 text-white rounded-xl text-sm font-medium transition-all shadow-md"
-                        onClick={() => startSocialLogin('google')}
-                    >
-                        <FcGoogle className="text-[18px]" />
-                        Continue with Google
-                    </button>
-
-
-
+                    <SocialLogin />
                     <button
                         type="button"
                         onClick={() => navigate('/login')}

@@ -1,3 +1,4 @@
+import PolicyLinks from '../../components/PolicyLinks'
 import { Link } from 'react-router-dom'
 import Brand from '../../components/Brand'
 import InstallButton from '../../components/InstallButton'
@@ -14,6 +15,7 @@ export default function Footer() {
           <Link to="/about">About</Link>
         </nav>
         <InstallButton />
+        <PolicyLinks />
         <small>&copy; {new Date().getFullYear()} Areyaai</small>
       </div>
     </footer>

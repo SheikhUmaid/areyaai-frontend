@@ -12,6 +12,9 @@ const PROVIDER_NAMES = { google: 'Google', facebook: 'Facebook' };
 /** Turns the backend's `?error=<code>` into a message for the login page (null if none). */
 export const socialLoginErrorMessage = (code) => {
     if (!code) return null;
+    if (code === "account_exists") return "This email already has an Areyaai account. Use your original sign-in method. No accounts were merged.";
+    if (code === "session_expired") return "Your sign-in session expired. Please start again and allow cookies.";
+    if (code === "invalid_profile") return "We could not read your profile. Try again or use email sign-in.";
     const [provider, reason] = code.split('_');
     const name = PROVIDER_NAMES[provider];
 
@@ -19,7 +22,7 @@ export const socialLoginErrorMessage = (code) => {
         return "We couldn't get an email address from your account. Please allow email access, or register with email.";
     }
     if (code === 'email_unverified') {
-        return 'An account with this email already exists, but the email is not verified with that provider. Please sign in with your password.';
+        return 'Please verify your email with your provider or use your original sign-in method.';
     }
     if (name && reason === 'unavailable') return `${name} sign-in isn't available right now. Please use email and password.`;
     if (name && reason === 'cancelled') return `${name} sign-in was cancelled.`;
