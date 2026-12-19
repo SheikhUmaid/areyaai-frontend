@@ -16,7 +16,15 @@ export default function Footer() {
         </nav>
         <InstallButton />
         <PolicyLinks />
-        <small>&copy; {new Date().getFullYear()} Areyaai</small>
+      </div>
+      <div className="mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-5 text-sm text-stone-600">
+        <span>&copy; {new Date().getFullYear()} Areyaai</span>
+        <span>
+          Built by{' '}
+          <a href="https://zinthlabs.in" className="font-semibold text-stone-900 underline decoration-stone-300 underline-offset-4 hover:text-blue-700 hover:decoration-blue-700">
+            Zinth Labs
+          </a>
+        </span>
       </div>
     </footer>
   )
