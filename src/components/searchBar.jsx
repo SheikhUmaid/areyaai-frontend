@@ -1,30 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
 import { FiSearch } from 'react-icons/fi';
-import { useDebounce } from '../hooks/useDebounce';
 
-export default function SearchBar({ onSearch }) {
-    const [searchTerm, setSearchTerm] = useState('');
-    const debouncedSearchTerm = useDebounce(searchTerm, 1000);
-    const initialRender = useRef(true);
-
-    useEffect(() => {
-        if (initialRender.current) {
-            initialRender.current = false;
-            return;
-        }
-        if (onSearch) {
-            onSearch(debouncedSearchTerm);
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [debouncedSearchTerm]);
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        // Fallback for manual submit if needed, but useEffect handles most typing
-        if (onSearch && searchTerm !== debouncedSearchTerm) {
-            onSearch(searchTerm);
-        }
-    };
+export default function SearchBar({ onSearch, searchTerm }) {
+    const handleSubmit = event => event.preventDefault();
 
     return (
         <div className="w-full max-w-4xl mx-auto px-4">
@@ -33,12 +10,12 @@ export default function SearchBar({ onSearch }) {
                 className="flex items-center bg-white border border-stone-200/80 rounded-full p-2 shadow-sm hover:shadow-md transition-all"
             >
                 {/* Search Input Container */}
-                <div className="flex items-center flex-1 px-4 gap-3">
+                <div className="flex min-w-0 items-center flex-1 px-4 gap-3">
                     <FiSearch className="text-stone-400 text-lg shrink-0" />
                     <input
-                        type="text"
+                        type="search" aria-label="Search prompts" maxLength={150}
                         value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
+                        onChange={(e) => onSearch(e.target.value)}
                         placeholder="Search prompts..."
                         className="w-full bg-transparent text-stone-800 placeholder:text-stone-400 text-sm sm:text-base focus:outline-none min-w-0"
                     />

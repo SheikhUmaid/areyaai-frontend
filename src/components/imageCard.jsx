@@ -37,7 +37,12 @@ function setIsSaved(userId, promptId, value) {
     localStorage.setItem(getSaveKey(userId, promptId), String(value));
 }
 
-function ImageCard({ item, onToast, initialSaved = false }) {
+function ImageCard(props) {
+    const { user } = useAuth();
+    return <Card key={[user?._id, props.item._id, props.item.updatedAt, props.initialSaved].join(":")} {...props} />;
+}
+
+function Card({ item, onToast, initialSaved = false }) {
     const { user } = useAuth();
 
     const [localItem, setLocalItem] = useState(item);
@@ -48,10 +53,7 @@ function ImageCard({ item, onToast, initialSaved = false }) {
     const [showLoginModal, setShowLoginModal] = useState(false);
     const [loginModalMessage, setLoginModalMessage] = useState("");
 
-    // Re-sync localItem if prop changes
-    useEffect(() => {
-        setLocalItem(item);
-    }, [item]);
+
 
     // Poll if isDone is false
     useEffect(() => {
@@ -77,11 +79,7 @@ function ImageCard({ item, onToast, initialSaved = false }) {
         };
     }, [localItem]);
 
-    // Re-sync liked/saved state if user changes (e.g. logout/login)
-    useEffect(() => {
-        setLiked(getIsLiked(user?._id, localItem._id));
-        setSaved(getIsSaved(user?._id, localItem._id, initialSaved));
-    }, [user?._id, localItem._id, initialSaved]);
+
 
     const badgeText = localItem.aiTool || "AI";
     const aspectClass = localItem.aspect || "aspect-auto";
@@ -205,16 +203,16 @@ function ImageCard({ item, onToast, initialSaved = false }) {
                 </div>
             </div>
 
-            <LoginModal 
-                isOpen={showLoginModal} 
+            <LoginModal
+                isOpen={showLoginModal}
                 onClose={(e) => {
                     if (e) {
                         e.preventDefault();
                         e.stopPropagation();
                     }
                     setShowLoginModal(false);
-                }} 
-                message={loginModalMessage} 
+                }}
+                message={loginModalMessage}
             />
         </Link>
     );

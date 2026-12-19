@@ -1,4 +1,5 @@
-import React from 'react';
+import Brand from './Brand'
+import InstallButton from './InstallButton'
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import {
@@ -35,19 +36,12 @@ export default function SidebarNav() {
         }`;
 
     return (
-        <aside className="w-64 min-h-screen bg-white border-r border-stone-200 flex flex-col justify-between p-5 font-sans select-none">
+        <aside className="w-64 min-h-dvh overflow-y-auto bg-white border-r border-stone-200 flex flex-col justify-between p-5 font-sans select-none">
 
             {/* Top Section: Logo & Main Navigation */}
             <div>
                 {/* Logo */}
-                <div className="flex items-center gap-2.5 px-3 mb-8">
-                    <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center shadow-md shadow-blue-600/30">
-                        {/* Optional inner detail or icon representation for logo */}
-                    </div>
-                    <span className="text-xl font-black italic tracking-tight text-stone-900">
-                        Logo
-                    </span>
-                </div>
+                <Brand className="ml-3 mb-8" />
 
                 {/* Main Links */}
                 <nav className="space-y-1">
@@ -96,9 +90,10 @@ export default function SidebarNav() {
             <div className="space-y-3 pt-4 border-t border-stone-100">
                 {/* About Link */}
                 <NavLink to="/about" className={navLinkClasses}>
-                    <FiInfo className="text-lg" /> About PromptLibrary
+                    <FiInfo className="text-lg" /> About Areyaai
                 </NavLink>
 
+                <InstallButton />
                 {/* Logout or Login Button based on Auth state */}
                 {user ? (
                     <button

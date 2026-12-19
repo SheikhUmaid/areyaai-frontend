@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, useLocation, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from 'sonner';
 import { useSyncSavedState } from "./hooks/useSyncSavedState";
 
@@ -28,6 +28,12 @@ import PromptDetails from "./components/promptDetails";
 
 function AppInner() {
   useSyncSavedState();
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const title = pathname.split("/")[1].replaceAll("-", " ");
+    document.title = title ? title[0].toUpperCase() + title.slice(1) + " | Areyaai" : "Areyaai | Discover and share AI prompts";
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
     <Routes>
@@ -74,4 +80,3 @@ function App() {
 }
 
 export default App;
-

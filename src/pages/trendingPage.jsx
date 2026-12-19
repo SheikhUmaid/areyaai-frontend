@@ -1,35 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import ImageCard from '../components/imageCard';
 import { useTrendingPrompts } from '../hooks/useTrendingPrompts';
-import { searchPrompts } from '../services/promptService';
-import { FiSearch, FiTrendingUp, FiActivity, FiCalendar, FiStar, FiGlobe, FiEye } from 'react-icons/fi';
+import { usePromptSearch } from '../hooks/useSearch';
+import { FiSearch, FiTrendingUp, FiStar, FiGlobe } from 'react-icons/fi';
 
 export default function TrendingPage() {
-    const { prompts, loading, error, category, setCategory } = useTrendingPrompts('liked');
+    const { prompts, loading, error, setCategory } = useTrendingPrompts('liked');
     const [searchQuery, setSearchQuery] = useState('');
-    const [searchResults, setSearchResults] = useState(null);
-    const [isSearching, setIsSearching] = useState(false);
+    const { data: matches, loading: isSearching, error: searchError } = usePromptSearch(searchQuery);
+    const searchResults = searchQuery.trim() ? matches ?? [] : null;
     const [activeTabLabel, setActiveTabLabel] = useState('Hot');
 
-    useEffect(() => {
-        if (searchQuery.trim()) {
-            setIsSearching(true);
-            searchPrompts(searchQuery.trim()).then(res => {
-                setSearchResults(res.data || []);
-            }).catch(() => {
-                setSearchResults([]);
-            }).finally(() => {
-                setIsSearching(false);
-            });
-        } else {
-            setSearchResults(null);
-        }
-    }, [searchQuery]);
+
 
     // Derived state for display
     const displayPrompts = searchResults !== null ? searchResults : prompts;
     const isDisplayLoading = searchResults !== null ? isSearching : loading;
-    const isDisplayError = searchResults !== null ? null : error;
+    const isDisplayError = searchResults !== null ? searchError : error;
 
     const tabs = [
         { label: 'Hot', icon: <FiTrendingUp />, category: 'liked' },
@@ -45,7 +32,7 @@ export default function TrendingPage() {
     return (
         <div className="min-h-screen font-sans text-stone-900 bg-white">
             <div className="pt-6 pb-12 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto">
-                
+
                 {/* Top Search Bar area */}
                 <div className="flex w-full gap-3 mb-6">
                     <div className="relative flex-1">
@@ -75,8 +62,8 @@ export default function TrendingPage() {
                                 key={tab.label}
                                 onClick={() => handleTabClick(tab)}
                                 className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                                    isActive 
-                                        ? 'bg-blue-600 text-white shadow-md' 
+                                    isActive
+                                        ? 'bg-blue-600 text-white shadow-md'
                                         : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-50 hover:text-stone-900'
                                 }`}
                             >

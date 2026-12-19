@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import Brand from '../components/Brand'
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
-import { FaFacebookF } from 'react-icons/fa';
 import { FiAlertCircle } from 'react-icons/fi';
 import { useAuth } from '../hooks/useAuth';
 import { startSocialLogin } from '../services/socialAuth';
@@ -34,16 +34,17 @@ export default function Register() {
     };
 
     return (
-        <div className="h-screen w-full flex bg-[#1a1a1a] text-stone-300 font-sans select-none overflow-hidden">
+        <div className="h-dvh w-full flex bg-[#1a1a1a] text-stone-300 font-sans select-none overflow-hidden">
 
             {/* Left Side: Registration Form Container */}
-            <div className="w-full lg:w-1/2 flex flex-col justify-center bg-white text-stone-900 px-8 sm:px-16 py-4 z-10 shadow-2xl overflow-hidden">
+            <div className="w-full lg:w-1/2 flex flex-col bg-white text-stone-900 px-8 sm:px-16 py-4 z-10 shadow-2xl overflow-y-auto">
 
 
 
                 {/* Form Main Content */}
                 <div className="max-w-md w-full mx-auto py-4">
                     <div className="mb-8">
+                        <Brand className="mb-6" />
                         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 mb-2">
                             Create Your Account
                         </h1>
@@ -99,8 +100,8 @@ export default function Register() {
                             </label>
                             <input
                                 type="password"
-                                name="password"
-                                placeholder="at least 8 characters"
+                                name="password" minLength={8} autoComplete="new-password" placeholder="At least 8 characters"
+
                                 value={formData.password}
                                 onChange={handleChange}
                                 className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 focus:bg-white transition-all placeholder:text-stone-400"
@@ -110,7 +111,7 @@ export default function Register() {
 
                         {/* Forgot Password */}
                         <div className="flex justify-end">
-                            <a href="#forgot" className="text-xs text-blue-600 font-medium hover:underline">
+                            <a href="/forgot-password" className="text-xs text-blue-600 font-medium hover:underline">
                                 Forgot Password?
                             </a>
                         </div>
@@ -145,14 +146,7 @@ export default function Register() {
                             <FcGoogle className="text-lg" />
                             Sign in with Google
                         </button>
-                        <button
-                            type="button"
-                            className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-xl text-sm font-medium text-stone-700 transition-all"
-                            onClick={() => startSocialLogin('facebook')}
-                        >
-                            <FaFacebookF className="text-blue-600 text-base" />
-                            Sign in with Facebook
-                        </button>
+
                     </div>
 
                     {/* Footer Link */}

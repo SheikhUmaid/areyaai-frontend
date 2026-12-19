@@ -1,9 +1,9 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { FiImage, FiVideo, FiAlertCircle, FiChevronDown, FiX, FiSearch } from 'react-icons/fi';
 import { BsGrid } from 'react-icons/bs';
 import ImageCard from './imageCard';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
-import { searchPrompts } from '../services/promptService';
+import { usePromptSearch } from '../hooks/useSearch';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 
@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 function SkeletonCard() {
     return (
         <div className="rounded-2xl mb-4 break-inside-avoid overflow-hidden bg-stone-200 animate-pulse">
-            <div className="w-full bg-stone-300" style={{ height: `${Math.floor(Math.random() * 120) + 180}px` }} />
+            <div className="w-full bg-stone-300" style={{ height: 220 }} />
         </div>
     );
 }
@@ -105,8 +105,8 @@ export default function TheWall() {
     const [activeTab, setActiveTab] = useState('all');
     const [filters, setFilters] = useState({ category: '', aiTool: '', sort: '' });
     const [searchQuery, setSearchQuery] = useState('');
-    const [searchResults, setSearchResults] = useState(null);
-    const [isSearching, setIsSearching] = useState(false);
+    const { data: matches, loading: isSearching, error: searchError } = usePromptSearch(searchQuery);
+    const searchResults = searchQuery.trim() ? matches ?? [] : null;
 
     const { prompts, loading, error, hasMore, loaderRef } = useInfiniteScroll(activeTab, filters);
 
@@ -118,27 +118,14 @@ export default function TheWall() {
         setFilters((prev) => ({ ...prev, [key]: value }));
     };
 
-    useEffect(() => {
-        if (searchQuery.trim()) {
-            setIsSearching(true);
-            searchPrompts(searchQuery.trim()).then(res => {
-                setSearchResults(res.data || []);
-            }).catch(() => {
-                setSearchResults([]);
-            }).finally(() => {
-                setIsSearching(false);
-            });
-        } else {
-            setSearchResults(null);
-        }
-    }, [searchQuery]);
+
 
     const hasActiveFilters = filters.category || filters.aiTool || filters.sort || searchQuery;
 
     // Derived state for display
     let displayPrompts = searchResults !== null ? searchResults : prompts;
     const isDisplayLoading = searchResults !== null ? isSearching : loading;
-    const isDisplayError = searchResults !== null ? null : error;
+    const isDisplayError = searchResults !== null ? searchError : error;
 
     if (searchResults !== null) {
         if (filters.category) displayPrompts = displayPrompts.filter(p => p.category === filters.category);
@@ -171,7 +158,7 @@ export default function TheWall() {
                                     </button>
                                 ))}
                             </div>
-                            
+
                             {/* Mobile Search Icon */}
                             <button
                                 onClick={() => navigate('/search')}

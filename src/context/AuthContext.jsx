@@ -1,7 +1,7 @@
-import React, { createContext, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { authService } from '../services/auth.service';
 
-export const AuthContext = createContext();
+import { AuthContext } from './auth';
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
@@ -14,7 +14,7 @@ export const AuthProvider = ({ children }) => {
             try {
                 const data = await authService.getProfile();
                 setUser(data.user);
-            } catch (err) {
+            } catch {
                 // No active session - that's fine
                 setUser(null);
             } finally {

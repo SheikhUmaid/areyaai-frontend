@@ -1,33 +1,8 @@
-import { useState, useEffect } from 'react';
-import { fetchRelatedPrompts } from '../services/promptService';
+import { fetchRelatedPrompts } from '../services/promptService'
+import { useResource } from './useResource'
 
-export function useRelatedPrompts(promptId) {
-    const [prompts, setPrompts] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState(null);
-
-    useEffect(() => {
-        if (!promptId) return;
-        let isMounted = true;
-        setLoading(true);
-        setError(null);
-
-        fetchRelatedPrompts(promptId, 10)
-            .then(res => {
-                if (isMounted) setPrompts(res.data || []);
-            })
-            .catch(err => {
-                if (isMounted) {
-                    console.error("Failed to load related prompts:", err);
-                    setError("Could not load related prompts.");
-                }
-            })
-            .finally(() => {
-                if (isMounted) setLoading(false);
-            });
-
-        return () => { isMounted = false; };
-    }, [promptId]);
-
-    return { prompts, loading, error };
+const related = async id => (await fetchRelatedPrompts(id, 10)).data
+export function useRelatedPrompts(id) {
+  const { data, loading, error } = useResource(id, related, 'Could not load related prompts.')
+  return { prompts: data ?? [], loading, error }
 }

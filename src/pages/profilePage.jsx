@@ -1,17 +1,16 @@
-﻿import React, { useState, useCallback } from 'react';
+﻿import { useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import ImageCard from '../components/imageCard';
-import { FiUser, FiAlertCircle, FiImage, FiVideo, FiPlus, FiEdit2, FiCheck, FiBookmark } from 'react-icons/fi';
+import { FiAlertCircle, FiImage, FiVideo, FiBookmark } from 'react-icons/fi';
 import { BsCheckCircleFill } from 'react-icons/bs';
-import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useUserPrompts } from '../hooks/useUserPrompts';
 
 export default function ProfilePage() {
     const [activeTab, setActiveTab] = useState('published');
     const [mediaFilter, setMediaFilter] = useState('image');
-    const { user, logout, deleteProfile, isLoading } = useAuth();
-    const navigate = useNavigate();
+    const { user } = useAuth();
+
     const { createdPrompts, savedPrompts, loading: promptsLoading, error: promptsError } = useUserPrompts(user?._id);
     const handleToast = useCallback((msg) => toast.error(msg), []);
 
@@ -118,7 +117,7 @@ export default function ProfilePage() {
                             <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 [column-fill:_balance]">
                                 {Array.from({ length: 6 }).map((_, i) => (
                                     <div key={i} className="rounded-2xl mb-4 break-inside-avoid overflow-hidden bg-stone-200 animate-pulse">
-                                        <div className="w-full bg-stone-300" style={{ height: `${Math.floor(Math.random() * 100) + 160}px` }} />
+                                        <div className="w-full bg-stone-300" style={{ height: 220 }} />
                                     </div>
                                 ))}
                             </div>

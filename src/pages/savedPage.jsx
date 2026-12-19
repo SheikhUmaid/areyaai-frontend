@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useState } from 'react';
+﻿import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 import ImageCard from '../components/imageCard';
 import { useSavedPrompts } from '../hooks/useSavedPrompts';
@@ -61,7 +61,7 @@ export default function SavedPage() {
                         <div className="columns-2 sm:columns-2 lg:columns-4 gap-4 [column-fill:_balance]">
                             {Array.from({ length: 4 }).map((_, i) => (
                                 <div key={i} className="rounded-2xl mb-4 break-inside-avoid overflow-hidden bg-stone-200 animate-pulse">
-                                    <div className="w-full bg-stone-300" style={{ height: `${Math.floor(Math.random() * 100) + 160}px` }} />
+                                    <div className="w-full bg-stone-300" style={{ height: 220 }} />
                                 </div>
                             ))}
                         </div>

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import Brand from '../components/Brand'
+import { useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import forgotPwdImage from '../assets/forgot-pwd.png';
 import { useResetPassword } from '../hooks/useResetPassword';
@@ -37,7 +38,7 @@ export default function ResetPassword() {
 
     if (!id || !token) {
         return (
-            <div className="h-screen w-full flex items-center justify-center bg-[#1a1a1a] text-stone-300">
+            <div className="h-dvh w-full flex items-center justify-center bg-[#1a1a1a] text-stone-300">
                 <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md">
                     <h2 className="text-2xl font-bold text-stone-900 mb-4">Invalid Link</h2>
                     <p className="text-stone-500 mb-6">This password reset link is invalid or is missing parameters.</p>
@@ -48,15 +49,16 @@ export default function ResetPassword() {
     }
 
     return (
-        <div className="h-screen w-full flex bg-[#1a1a1a] text-stone-300 font-sans select-none overflow-hidden">
+        <div className="h-dvh w-full flex bg-[#1a1a1a] text-stone-300 font-sans select-none overflow-hidden">
             {/* Left Side: Form Container */}
             <div className="w-full lg:w-1/2 flex flex-col justify-center bg-white text-stone-900 px-8 sm:px-16 py-8 z-10 shadow-2xl overflow-y-auto">
                 <div className="max-w-md w-full mx-auto my-auto animate-fade-in">
-                    
+
                     {!successMessage ? (
                         <>
                             <div className="mb-8">
-                                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 mb-4">
+                                <Brand className="mb-6" />
+                        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 mb-4">
                                     Set New Password
                                 </h1>
                                 <p className="text-sm text-stone-500 leading-relaxed">
@@ -77,7 +79,7 @@ export default function ResetPassword() {
                                     </label>
                                     <input
                                         type="password"
-                                        name="password"
+                                        name="password" autoComplete="current-password"
                                         placeholder="••••••••"
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}

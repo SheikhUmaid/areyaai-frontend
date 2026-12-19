@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import Brand from '../components/Brand'
+import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { FcGoogle } from 'react-icons/fc';
-import { FaFacebookF } from 'react-icons/fa';
 import { useAuth } from '../hooks/useAuth';
 import { startSocialLogin, socialLoginErrorMessage } from '../services/socialAuth';
 import loginImage from '../assets/login.png';
@@ -35,7 +35,7 @@ export default function Login() {
 
 
     return (
-        <div className="h-screen w-full flex bg-[#1a1a1a] text-stone-300 font-sans select-none overflow-hidden">
+        <div className="h-dvh w-full flex bg-[#1a1a1a] text-stone-300 font-sans select-none overflow-hidden">
 
             {/* Left Side: Login Form Container */}
             <div className="w-full lg:w-1/2 flex flex-col justify-between bg-white text-stone-900 px-8 sm:px-16 py-8 z-10 shadow-2xl overflow-y-auto">
@@ -43,8 +43,9 @@ export default function Login() {
                 {/* Form Main Content */}
                 <div className="max-w-md w-full mx-auto my-auto py-8 animate-fade-in">
                     <div className="mb-8">
+                        <Brand className="mb-6" />
                         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 mb-2">
-                            Login to Your Account
+                            Log in to your account
                         </h1>
                         <p className="text-sm text-stone-500">
                             Welcome back! Enter your details to explore AI prompts.
@@ -81,7 +82,7 @@ export default function Login() {
                             </label>
                             <input
                                 type="password"
-                                name="password"
+                                name="password" autoComplete="current-password"
                                 placeholder="••••••••"
                                 value={formData.password}
                                 onChange={handleChange}
@@ -128,14 +129,7 @@ export default function Login() {
                             <FcGoogle className="text-lg" />
                             Sign in with Google
                         </button>
-                        <button
-                            type="button"
-                            className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-stone-50 hover:bg-stone-100 border border-stone-200 rounded-xl text-sm font-medium text-stone-700 transition-all"
-                            onClick={() => startSocialLogin('facebook')}
-                        >
-                            <FaFacebookF className="text-blue-600 text-base" />
-                            Sign in with Facebook
-                        </button>
+
                     </div>
 
                     {/* Footer Link */}
@@ -158,6 +152,3 @@ export default function Login() {
         </div>
     );
 }
-
-
-

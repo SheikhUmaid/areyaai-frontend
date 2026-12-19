@@ -17,6 +17,7 @@ export function useInfiniteScroll(activeTab, filters = {}) {
     const [error, setError] = useState(null);
 
     const loaderRef = useRef(null);
+    const generation = useRef(0);
     const isFetchingRef = useRef(false);
 
     // Serialize filters to use as a dependency key
@@ -24,12 +25,14 @@ export function useInfiniteScroll(activeTab, filters = {}) {
 
     const fetchMore = useCallback(async (currentCursor) => {
         if (isFetchingRef.current) return;
+        const request = generation.current;
         isFetchingRef.current = true;
         setLoading(true);
         setError(null);
 
         try {
-            const data = await fetchScrollPrompts(activeTab, currentCursor, 12, filters);
+            const data = await fetchScrollPrompts(activeTab, currentCursor, 12, JSON.parse(filtersKey));
+            if (request !== generation.current) return;
             setPrompts((prev) => {
                 const existingIds = new Set(prev.map((p) => p._id));
                 const newItems = data.prompts.filter((p) => !existingIds.has(p._id));
@@ -38,29 +41,35 @@ export function useInfiniteScroll(activeTab, filters = {}) {
             setCursor(data.pagination.nextCursor);
             setHasMore(data.pagination.hasMore);
         } catch (err) {
+            if (request !== generation.current) return;
             setError('Failed to load prompts. Please try again.');
             console.error('Infinite scroll fetch error:', err);
         } finally {
-            setLoading(false);
-            isFetchingRef.current = false;
+            if (request === generation.current) {
+                setLoading(false);
+                isFetchingRef.current = false;
+            }
         }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [activeTab, filtersKey]);
 
     // Reset everything when the tab or filters change, then fetch the first page
     useEffect(() => {
-        setPrompts([]);
-        setCursor(null);
-        setHasMore(true);
-        setError(null);
-        isFetchingRef.current = false;
-        fetchMore(null);
-    }, [activeTab, filtersKey]); // eslint-disable-line react-hooks/exhaustive-deps
+        const version = ++generation.current;
+        const timer = setTimeout(() => {
+            setPrompts([]);
+            setCursor(null);
+            setHasMore(true);
+            setError(null);
+            isFetchingRef.current = false;
+            fetchMore(null);
+        }, 0);
+        return () => { clearTimeout(timer); generation.current = version + 1; };
+    }, [fetchMore]);
 
     // Set up the IntersectionObserver on the sentinel div
     useEffect(() => {
         const sentinel = loaderRef.current;
-        if (!sentinel) return;
+        if (!sentinel || !cursor || !hasMore) return;
 
         const observer = new IntersectionObserver(
             (entries) => {

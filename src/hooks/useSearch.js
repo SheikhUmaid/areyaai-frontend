@@ -1,51 +1,19 @@
-import { useState, useEffect, useCallback } from 'react';
-import { searchPrompts, fetchScrollPrompts } from '../services/promptService';
+import { useState } from 'react'
+import { searchPrompts, fetchScrollPrompts } from '../services/promptService'
+import { useResource } from './useResource'
 
-export function useSearch() {
-    const [filteredPrompts, setFilteredPrompts] = useState([]);
-    const [searchQuery, setSearchQuery] = useState('');
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+async function find(term) {
+  return term ? (await searchPrompts(term)).data : (await fetchScrollPrompts('all', null, 12)).prompts
+}
 
-    // Initial load / empty search -> fetch general feed
-    useEffect(() => {
-        if (!searchQuery.trim()) {
-            setLoading(true);
-            setError(null);
-            fetchScrollPrompts('all', null, 12)
-                .then(res => {
-                    setFilteredPrompts(res.prompts);
-                })
-                .catch(err => {
-                    console.error(err);
-                    setError('Failed to load explore feed.');
-                })
-                .finally(() => setLoading(false));
-        }
-    }, [searchQuery]);
+export function usePromptSearch(query, includeFeed = false) {
+  const term = query.trim()
+  const key = term || (includeFeed ? '' : null)
+  return useResource(key, find, 'Could not load prompts. Please try again.', term ? 250 : 0)
+}
 
-    const handleSearch = useCallback(async (query) => {
-        setSearchQuery(query);
-        if (!query.trim()) return; // handled by useEffect
-
-        setLoading(true);
-        setError(null);
-        try {
-            const res = await searchPrompts(query);
-            setFilteredPrompts(res.data || []);
-        } catch (err) {
-            console.error('Search failed:', err);
-            setError('Something went wrong while searching.');
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    return {
-        filteredPrompts,
-        searchQuery,
-        loading,
-        error,
-        handleSearch
-    };
+export function useSearch(initial = '') {
+  const [searchQuery, handleSearch] = useState(initial)
+  const { data, loading, error } = usePromptSearch(searchQuery, true)
+  return { filteredPrompts: data ?? [], searchQuery, handleSearch, loading, error }
 }

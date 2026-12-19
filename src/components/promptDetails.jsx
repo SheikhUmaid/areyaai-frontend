@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
     FiChevronLeft,
@@ -40,6 +40,10 @@ function Skeleton() {
 // â”€â”€ Main Component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function PromptDetails() {
     const { id } = useParams();
+    return <Details key={id} id={id} />;
+}
+
+function Details({ id }) {
     const navigate = useNavigate();
     const { user } = useAuth();
     const { prompts: relatedPrompts, loading: relatedLoading } = useRelatedPrompts(id);
@@ -60,8 +64,7 @@ export default function PromptDetails() {
 
     useEffect(() => {
         if (!id) return;
-        setLoading(true);
-        setError(null);
+
 
         api.get(`/prompts/prompt/${id}`)
             .then((res) => {
@@ -83,14 +86,15 @@ export default function PromptDetails() {
         type === 'success' ? toast.success(msg) : toast.error(msg);
     };
 
-    const handleCopy = () => {
+    const handleCopy = async () => {
         if (!user) {
             setLoginModalMessage('You need to log in to copy this prompt.');
             setShowLoginModal(true);
             return;
         }
         if (!data?.promptContent) return;
-        navigator.clipboard.writeText(data.promptContent);
+        try { await navigator.clipboard.writeText(data.promptContent); }
+        catch { return showToast("Could not copy. Select the prompt and copy it manually."); }
         setCopied(true);
         setCopiesCount(prev => prev + 1);
         showToast('Copied to clipboard!', 'success');

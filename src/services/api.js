@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Get base URL from environment variables, fallback to localhost:3000
-const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const baseURL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? 'https://areyaai-backend.onrender.com/api' : 'http://localhost:5000/api');
 
 const api = axios.create({
     baseURL,
@@ -10,14 +10,5 @@ const api = axios.create({
         'ngrok-skip-browser-warning': 'true' // This stops ngrok from blocking API calls with HTML warning pages
     }
 });
-
-// Optionally add interceptors here for handling global errors, etc.
-api.interceptors.response.use(
-    (response) => response,
-    (error) => {
-        console.error("API Error:", error.response?.data || error.message);
-        return Promise.reject(error);
-    }
-);
 
 export default api;

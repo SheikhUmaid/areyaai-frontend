@@ -1,4 +1,3 @@
-import React from 'react';
 import { createPortal } from 'react-dom';
 import { FiAlertTriangle, FiX } from 'react-icons/fi';
 
@@ -8,20 +7,20 @@ export default function ConfirmModal({ isOpen, onClose, onConfirm, title, messag
     return createPortal(
         <div className="fixed inset-0 z-[9999] flex items-center justify-center">
             {/* Backdrop */}
-            <div 
+            <div
                 className="absolute inset-0 bg-black/50 backdrop-blur-sm"
                 onClick={onClose}
             />
 
             {/* Modal card */}
             <div className="relative bg-white rounded-3xl w-full max-w-sm mx-4 p-6 shadow-2xl">
-                <button 
+                <button
                     onClick={onClose}
                     className="absolute top-4 right-4 p-2 text-stone-400 hover:text-stone-900 rounded-full hover:bg-stone-100 transition-colors"
                 >
                     <FiX className="text-xl" />
                 </button>
-                
+
                 <div className="flex flex-col items-center text-center mt-2">
                     <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-red-500 mb-4">
                         <FiAlertTriangle className="text-2xl" />

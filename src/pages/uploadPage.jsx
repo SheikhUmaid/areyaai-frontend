@@ -1,5 +1,4 @@
-import React from 'react';
-import { FiUpload, FiChevronDown, FiSend, FiX, FiImage, FiVideo, FiCheck } from 'react-icons/fi';
+import { FiChevronDown, FiSend, FiX, FiImage, FiVideo, FiCheck } from 'react-icons/fi';
 import { usePublishPrompt } from '../hooks/usePublishPrompt';
 
 const AI_TOOLS = ['ChatGPT', 'Gemini', 'Claude', 'Midjourney', 'Perplexity', 'GitHub Copilot'];
@@ -79,7 +78,7 @@ export default function PublishPrompt() {
             )}
 
             <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-stone-200 shadow-sm p-8 sm:p-12">
-                
+
                 {/* Header Section */}
                 <div className="mb-10 pb-6 border-b border-stone-100">
                     <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 mb-1">
@@ -91,7 +90,7 @@ export default function PublishPrompt() {
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-8">
-                    
+
                     {/* SECTION 1: Basic Information */}
                     <div className="space-y-4">
                         <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-400">

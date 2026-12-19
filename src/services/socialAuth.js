@@ -1,6 +1,6 @@
 // Social login (Google / Facebook): the backend handles the whole OAuth round-trip,
 // sets the login cookie and sends the browser back to /explore (or /login?error=<code>).
-const BACKEND_URL = (import.meta.env.VITE_BASE_URL || 'http://localhost:5000').replace(/\/+$/, '');
+const BACKEND_URL = (import.meta.env.VITE_BASE_URL || (import.meta.env.PROD ? 'https://areyaai-backend.onrender.com' : 'http://localhost:5000')).replace(/\/+$/, '');
 
 /** @param {'google'|'facebook'} provider */
 export const startSocialLogin = (provider) => {

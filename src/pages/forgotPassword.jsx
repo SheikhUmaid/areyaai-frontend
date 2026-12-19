@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import Brand from '../components/Brand'
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import forgotPwdImage from '../assets/forgot-pwd.png';
 import { useForgotPassword } from '../hooks/useForgotPassword';
@@ -13,15 +14,16 @@ export default function ForgotPassword() {
     };
 
     return (
-        <div className="h-screen w-full flex bg-[#1a1a1a] text-stone-300 font-sans select-none overflow-hidden">
+        <div className="h-dvh w-full flex bg-[#1a1a1a] text-stone-300 font-sans select-none overflow-hidden">
             {/* Left Side: Form Container */}
             <div className="w-full lg:w-1/2 flex flex-col justify-center bg-white text-stone-900 px-8 sm:px-16 py-8 z-10 shadow-2xl overflow-y-auto">
                 <div className="max-w-md w-full mx-auto my-auto animate-fade-in">
-                    
+
                     {!isSent ? (
                         <>
                             <div className="mb-8">
-                                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 mb-4">
+                                <Brand className="mb-6" />
+                        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 mb-4">
                                     Forgot Password?
                                 </h1>
                                 <p className="text-sm text-stone-500 leading-relaxed">

@@ -1,10 +1,8 @@
-import React from 'react';
 import Navbar from './Navbar';
 import HeroSection from './HeroSection';
 import FeatureSection from './FeatureSection';
 import BrowseCategorySection from './BrowseCategorySection';
 import CommunityGenerations from './CommunityGenerations';
-import Testimonials from './Testimonials';
 import Footer from './Footer';
 
 export default function LandingPage() {
@@ -15,7 +13,6 @@ export default function LandingPage() {
             <FeatureSection />
             <BrowseCategorySection />
             <CommunityGenerations />
-            <Testimonials />
             <Footer />
         </div>
     );

@@ -1,4 +1,4 @@
-import React from "react";
+import InstallButton from '../../components/InstallButton'
 import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -19,14 +19,14 @@ export default function HeroSection() {
     return (
 <>
 {/* Hero Section */}
-            <section className="pt-36 sm:pt-44 pb-0 text-center px-4 overflow-hidden relative">
+            <section className="pt-32 sm:pt-40 pb-0 text-center px-4 overflow-hidden relative">
                 <div className="max-w-6xl mx-auto relative z-10">
-                    <h1 className="text-4xl sm:text-6xl lg:text-[72px] font-semibold tracking-[-0.03em] text-[#111111] mb-6 leading-[1.05] max-w-5xl mx-auto">
-                        Discover the Best AI <span className="text-[#1D4ED8]">Prompts</span>.<br className="hidden md:block" />
-                        Create Better Results in Seconds.
+                    <h1 className="text-[clamp(1.6rem,8.5vw,3rem)] sm:text-6xl lg:text-[72px] font-semibold tracking-[-0.03em] text-[#111111] mb-6 leading-[1.05] max-w-5xl mx-auto">
+                        Discover AI <span className="text-[#1D4ED8]">Prompts</span>.<br />
+                        Make them your own.
                     </h1>
                     <p className="text-base sm:text-lg text-stone-500 max-w-2xl mx-auto mb-10 font-medium tracking-tight">
-                        Browse thousands of curated prompts for <span className="text-stone-700 font-semibold">ChatGPT, Claude, Gemini, Midjourney</span> and more. Save, organize and share your favorite prompts.
+                        Browse community prompts for <span className="text-stone-700 font-semibold">ChatGPT, Claude, Gemini, Midjourney</span> and more. Save, organize and share your favorite prompts.
                     </p>
 
                     {/* Hero Buttons */}
@@ -35,14 +35,15 @@ export default function HeroSection() {
                             to="/explore"
                             className="w-full sm:w-auto px-8 py-3.5 bg-[#18181B] hover:bg-black text-white rounded-full font-medium text-sm transition-all shadow-xl shadow-black/10"
                         >
-                            Explore Prompts v4
+                            Explore prompts
                         </Link>
                         <Link
-                            to="/explore"
+                            to={user ? "/create-post" : "/login"}
                             className="w-full sm:w-auto px-8 py-3.5 bg-[#F3F4F6] hover:bg-[#E5E7EB] text-stone-800 rounded-full font-medium text-sm transition-all shadow-xs"
                         >
-                            Create Prompt
+                            Create prompt
                         </Link>
+                        <InstallButton />
                     </div>
                 </div>
 
@@ -57,7 +58,8 @@ export default function HeroSection() {
                             >
                                 <img
                                     src={img}
-                                    alt="Prompt showcase preview"
+                                    loading={index > 4 ? "lazy" : "eager"}
+                                    alt=""
                                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                                 />
                             </div>
