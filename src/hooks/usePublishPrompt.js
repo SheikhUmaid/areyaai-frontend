@@ -4,6 +4,9 @@ import { toast } from 'sonner';
 import { uploadNewPrompt, updatePrompt } from '../services/promptService';
 import api from '../services/api';
 
+export const COVER_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/ogg'];
+export const MAX_COVER_MB = 50;
+
 export function usePublishPrompt() {
     const navigate = useNavigate();
     const { id } = useParams(); // For edit mode
@@ -22,7 +25,6 @@ export function usePublishPrompt() {
     const [imageFile, setImageFile] = useState(null);
     const [imagePreview, setImagePreview] = useState(null);
     const [isVideo, setIsVideo] = useState(false);
-    const [uploadProgress, setUploadProgress] = useState(0);
     const [publishProgress, setPublishProgress] = useState(0);
     const [submitting, setSubmitting] = useState(false);
     const [loadingData, setLoadingData] = useState(isEditMode);
@@ -63,27 +65,24 @@ export function usePublishPrompt() {
         setFormData(prev => ({ ...prev, aiTool: tool }));
     };
 
-    const simulateUploadProgress = () => {
-        setUploadProgress(0);
-        let progress = 0;
-        const interval = setInterval(() => {
-            progress += Math.random() * 25 + 10;
-            if (progress >= 100) {
-                progress = 100;
-                clearInterval(interval);
-            }
-            setUploadProgress(Math.min(Math.round(progress), 100));
-        }, 120);
-    };
+    useEffect(() => {
+        if (imagePreview?.startsWith('blob:')) {
+            return () => URL.revokeObjectURL(imagePreview);
+        }
+    }, [imagePreview]);
 
     const processFile = (file) => {
         if (!file) return;
-        const videoTypes = ['video/mp4', 'video/webm', 'video/ogg'];
-        const fileIsVideo = videoTypes.includes(file.type);
+        if (!COVER_TYPES.includes(file.type) || file.size > MAX_COVER_MB * 1024 * 1024) {
+            toast.error(`Choose a supported image or video up to ${MAX_COVER_MB} MB.`);
+            if (fileInputRef.current) fileInputRef.current.value = '';
+            return;
+        }
+        const video = file.type.startsWith('video/');
         setImageFile(file);
-        setIsVideo(fileIsVideo);
+        setIsVideo(video);
         setImagePreview(URL.createObjectURL(file));
-        simulateUploadProgress();
+        if (video) setFormData(previous => ({ ...previous, type: 'video' }));
     };
 
     const handleImageChange = (e) => {
@@ -102,7 +101,6 @@ export function usePublishPrompt() {
         setImageFile(null);
         setImagePreview(null);
         setIsVideo(false);
-        setUploadProgress(0);
         if (fileInputRef.current) fileInputRef.current.value = '';
     };
 
@@ -110,7 +108,7 @@ export function usePublishPrompt() {
         e.preventDefault();
 
         if (!isEditMode && !imageFile) {
-            toast.error('Please upload a cover image.');
+            toast.error('Add a cover image or video.');
             return;
         }
         if (!formData.category) {
@@ -121,41 +119,21 @@ export function usePublishPrompt() {
         setSubmitting(true);
         setPublishProgress(0);
 
-        let progress = 0;
-        const progressInterval = setInterval(() => {
-            progress += Math.random() * 15 + 5;
-            if (progress >= 90) {
-                progress = 90;
-                clearInterval(progressInterval);
-            }
-            setPublishProgress(Math.round(progress));
-        }, 200);
-
         try {
             if (isEditMode) {
                 await updatePrompt(id, formData);
-                clearInterval(progressInterval);
-                setPublishProgress(100);
-                toast.success('Prompt updated successfully!');
-                setTimeout(() => navigate(-1), 500);
             } else {
                 const data = new FormData();
                 data.append('image', imageFile);
-                data.append('promptTitle', formData.promptTitle);
-                data.append('promptDescription', formData.promptDescription);
-                data.append('promptContent', formData.promptContent);
-                data.append('aiTool', formData.aiTool);
-                data.append('category', formData.category);
-                data.append('type', formData.type);
+                for (const [name, value] of Object.entries(formData)) data.append(name, value);
 
-                await uploadNewPrompt(data);
-                clearInterval(progressInterval);
-                setPublishProgress(100);
-                toast.success('Prompt published successfully!');
-                setTimeout(() => navigate('/profile'), 500);
+                await uploadNewPrompt(data, ({ loaded, total }) => {
+                    if (total) setPublishProgress(Math.floor(100 * loaded / total));
+                });
             }
+            toast.success(isEditMode ? 'Prompt updated.' : 'Prompt published.');
+            navigate(isEditMode ? `/prompt/${id}` : '/profile', { replace: true });
         } catch (err) {
-            clearInterval(progressInterval);
             setPublishProgress(0);
             console.error(isEditMode ? 'Update failed:' : 'Upload failed:', err);
             const msg = err?.response?.data?.message || `Failed to ${isEditMode ? 'update' : 'publish'} prompt. Please try again.`;
@@ -165,14 +143,13 @@ export function usePublishPrompt() {
         }
     };
 
-    const handleCancel = () => navigate(-1);
+    const handleCancel = () => navigate(isEditMode ? `/prompt/${id}` : '/explore');
 
     return {
         formData,
         setFormData,
         imagePreview,
         isVideo,
-        uploadProgress,
         publishProgress,
         submitting,
         loadingData,

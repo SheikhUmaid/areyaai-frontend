@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { authService } from '../services/auth.service';
+import { useAuth } from './useAuth';
 
 export function useResetPassword() {
+    const auth = useAuth();
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
     const [successMessage, setSuccessMessage] = useState(null);
@@ -11,7 +12,7 @@ export function useResetPassword() {
         setError(null);
         setSuccessMessage(null);
         try {
-            const res = await authService.resetPassword(id, token, newPassword);
+            const res = await auth.resetPassword(id, token, newPassword);
             setSuccessMessage(res.message || 'Password reset successfully!');
             return true;
         } catch (err) {

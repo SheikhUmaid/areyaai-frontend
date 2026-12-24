@@ -45,7 +45,7 @@ export const authService = {
 
     // Reset password using token and id
     resetPassword: async (id, token, newPassword) => {
-        const response = await api.post(`/users/resetPassword?id=${id}&token=${token}`, { newPassword });
+        const response = await api.post('/users/resetPassword', { newPassword }, { params: { id, token } });
         return response.data;
     },
 };

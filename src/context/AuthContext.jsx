@@ -91,6 +91,13 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
+    // A successful reset clears the session cookie on the server.
+    const resetPassword = async (id, token, newPassword) => {
+        const result = await authService.resetPassword(id, token, newPassword);
+        setUser(null);
+        return result;
+    };
+
     // POST /api/users/logout
     const logout = async () => {
         setIsLoading(true);
@@ -105,7 +112,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, isLoading, error, login, register, updateProfile, deleteProfile, logout }}>
+        <AuthContext.Provider value={{ user, isLoading, error, login, register, updateProfile, deleteProfile, resetPassword, logout }}>
             {children}
         </AuthContext.Provider>
     );

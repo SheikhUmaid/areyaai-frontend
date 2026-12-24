@@ -1,45 +1,23 @@
+import { Link } from 'react-router-dom'
 import Brand from '../components/Brand'
-import { useNavigate } from 'react-router-dom';
-import SocialLogin from '../components/SocialLogin';
-import continueImg from '../assets/continue.png';
+import SocialLogin from '../components/SocialLogin'
+import continueImg from '../assets/continue.png'
 
 export default function MobileAuth() {
-    const navigate = useNavigate();
-
-    return (
-        <div className="min-h-dvh w-full flex flex-col bg-white font-sans text-stone-900">
-
-            {/* Top Black Section with Image */}
-            <div className="relative h-[28dvh] max-h-72 w-full bg-black rounded-b-[40px] overflow-hidden">
-                <img
-                    src={continueImg}
-                    alt="Join creators"
-                    className="w-full h-full object-cover"
-                />
-            </div>
-
-            {/* Bottom White Section */}
-            <div className="flex-1 flex flex-col px-8 pt-8 pb-10 justify-center">
-                <Brand className="mb-6" />
-                        <h1 className="text-[28px] font-bold tracking-tight text-stone-900 mb-2 leading-tight text-center">
-                    Welcome to Areyaai
-                </h1>
-                <p className="text-sm text-stone-500 mb-10 text-center">
-                    Join creators building with better AI prompts.
-                </p>
-
-                {/* Buttons */}
-                <div className="space-y-4">
-                    <SocialLogin />
-                    <button
-                        type="button"
-                        onClick={() => navigate('/login')}
-                        className="w-full flex items-center justify-center py-3.5 px-4 bg-stone-50 hover:bg-stone-100 border border-stone-100 rounded-xl text-sm font-medium text-stone-700 transition-all shadow-sm"
-                    >
-                        Continue with Email
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-lg flex-col bg-white text-center text-stone-900">
+      <div className="h-[26dvh] max-h-64 overflow-hidden rounded-b-[36px] bg-black">
+        <img src={continueImg} alt="" className="size-full object-cover" />
+      </div>
+      <div className="my-auto px-5 py-8 sm:px-10">
+        <Brand className="mb-5" />
+        <h1 className="mb-6 text-3xl font-bold tracking-tight">Welcome to Areyaai</h1>
+        <Link className="auth-submit mb-3" to="/login">Continue with email</Link>
+        <SocialLogin />
+        <p className="mt-5 text-sm text-stone-600">
+          New to Areyaai? <Link to="/register" className="inline-block py-3 font-medium text-blue-700">Create an account</Link>
+        </p>
+      </div>
+    </main>
+  )
 }

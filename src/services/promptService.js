@@ -69,9 +69,9 @@ export const fetchUserPrompts = async (userId) => {
  * Uploads a new prompt with an image file. Requires auth.
  * @param {FormData} formData - FormData containing image + prompt fields
  */
-export const uploadNewPrompt = async (formData) => {
+export const uploadNewPrompt = async (formData, onUploadProgress) => {
     const response = await api.post('/prompts/upload', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+        onUploadProgress
     });
     return response.data; // { success, data: newPrompt }
 };

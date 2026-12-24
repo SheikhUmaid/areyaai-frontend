@@ -1,4 +1,3 @@
-
 export default function CommunityGenerations() {
     return (
 <>
@@ -6,9 +5,9 @@ export default function CommunityGenerations() {
 
 
                 {/* Explore Community Generations Header & Image Collage */}
-                <div className="max-w-5xl mx-auto text-center mb-28">
+                <div className="max-w-5xl mx-auto text-center px-4 mb-16 sm:mb-28">
                     <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-stone-900 mb-2">
-                        Explore Community <span className="text-blue-600">inspiration</span>
+                        Portrait <span className="text-blue-600">inspiration</span>
                     </h2>
                     <p className="text-sm text-stone-500 mb-12">
                         Try a portrait prompt with a different camera angle, lighting setup or color palette.
@@ -16,7 +15,7 @@ export default function CommunityGenerations() {
 
                     {/* Collage Grid Showcase */}
                     <div className="mx-auto w-full max-w-[1020px] bg-white rounded-[24px] sm:rounded-[40px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.15)] overflow-hidden">
-                        <div className="flex gap-[2px] h-[400px] sm:h-[500px] md:h-[600px] bg-white">
+                        <div className="flex gap-[2px] h-[75vw] sm:h-[500px] md:h-[600px] bg-white">
 
                             {/* Col 1 */}
                             <div className="w-1/4 flex flex-col gap-[2px]">

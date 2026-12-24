@@ -82,11 +82,9 @@ function Card({ item, onToast, initialSaved = false }) {
 
 
     const badgeText = localItem.aiTool || "AI";
-    const aspectClass = localItem.aspect || "aspect-auto";
+    const aspectClass = localItem.aspect || 'aspect-auto min-h-32';
 
-    const handleLike = async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+    const handleLike = async () => {
         if (actionLoading) return;
 
         if (!user) {
@@ -110,9 +108,7 @@ function Card({ item, onToast, initialSaved = false }) {
         }
     };
 
-    const handleSave = async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+    const handleSave = async () => {
         if (actionLoading) return;
 
         if (!user) {
@@ -136,11 +132,9 @@ function Card({ item, onToast, initialSaved = false }) {
     };
 
     return (
-        <Link
-            to={`/prompt/${localItem._id}`}
-            className="block group relative rounded-2xl mb-4 break-inside-avoid overflow-hidden bg-stone-200 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer"
-        >
-            {/* Card Media */}
+        <article className="mb-3 break-inside-avoid overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900 shadow-xs sm:mb-4">
+          <Link to={`/prompt/${localItem._id}`} className="group block focus-visible:outline-offset-[-3px]">
+            <div className="relative overflow-hidden bg-stone-100">
             {localItem.isDone === false ? (
                 <div className={`w-full min-h-[200px] ${aspectClass} bg-stone-200 flex flex-col items-center justify-center p-4 text-center border-2 border-dashed border-stone-300`}>
                     <div className="w-8 h-8 border-4 border-stone-300 border-t-stone-600 rounded-full animate-spin mb-2" />
@@ -158,63 +152,37 @@ function Card({ item, onToast, initialSaved = false }) {
             ) : (
                 <img
                     src={localItem.coverImage}
-                    alt={localItem.promptTitle}
+                    alt=""
                     className={`w-full ${aspectClass} object-cover group-hover:scale-105 transition-transform duration-500`}
                     loading="lazy"
                 />
             )}
 
-            {/* Top-left Badge Pill */}
-            <div className="absolute top-3 left-3 bg-black/40 backdrop-blur-md text-white px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wider flex items-center gap-1 border border-white/10">
+              <span className="absolute top-2 left-2 max-w-[90%] truncate rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">
                 {badgeText}
+              </span>
             </div>
-
-            {/* Hover Overlay with Stats and Quick Actions */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 text-white">
-                <h3 className="font-semibold text-sm mb-2 line-clamp-2">{localItem.promptTitle}</h3>
-                <div className="flex justify-between items-center text-xs">
-
-                    {/* Like Button */}
-                    <button
-                        onClick={handleLike}
-                        disabled={actionLoading === 'like'}
-                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full backdrop-blur-md transition-all ${
-                            liked
-                                ? 'bg-red-500/80 text-white'
-                                : 'bg-white/20 hover:bg-white/40'
-                        } ${actionLoading === 'like' ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    >
-                        <FiHeart className={liked ? 'fill-white text-white' : 'text-white'} />
-                        <span>{likeCount.toLocaleString()}</span>
-                    </button>
-
-                    {/* Save Button */}
-                    <button
-                        onClick={handleSave}
-                        disabled={actionLoading === 'save'}
-                        className={`p-2 backdrop-blur-md rounded-full transition-all ${
-                            saved
-                                ? 'bg-amber-500/80 text-white'
-                                : 'bg-white/20 hover:bg-white/40'
-                        } ${actionLoading === 'save' ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    >
-                        <FiBookmark className={saved ? 'fill-white text-white' : 'text-white'} />
-                    </button>
-                </div>
-            </div>
-
-            <LoginModal
+            <h3 className="mx-3 mt-3 line-clamp-2 text-sm leading-snug font-medium wrap-anywhere group-hover:text-blue-700 sm:text-base">{localItem.promptTitle}</h3>
+          </Link>
+          <div className="flex items-center justify-between px-1 pb-0.5 text-stone-600">
+            <button type="button" aria-label={liked ? 'Unlike prompt' : 'Like prompt'} aria-pressed={liked}
+              onClick={handleLike} disabled={!!actionLoading}
+              className="flex min-h-11 min-w-11 items-center gap-1.5 rounded-xl px-2 text-xs font-medium hover:text-rose-600 aria-pressed:text-rose-600">
+              <FiHeart size={17} className={liked ? 'fill-current' : ''} />
+              {likeCount.toLocaleString(undefined, { notation: 'compact' })}
+            </button>
+            <button type="button" aria-label={saved ? 'Remove from saved' : 'Save prompt'} aria-pressed={saved}
+              onClick={handleSave} disabled={!!actionLoading}
+              className="grid size-11 place-items-center rounded-xl hover:text-blue-700 aria-pressed:text-blue-700">
+              <FiBookmark size={17} className={saved ? 'fill-current' : ''} />
+            </button>
+          </div>
+          <LoginModal
                 isOpen={showLoginModal}
-                onClose={(e) => {
-                    if (e) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                    }
-                    setShowLoginModal(false);
-                }}
+                onClose={() => setShowLoginModal(false)}
                 message={loginModalMessage}
             />
-        </Link>
+        </article>
     );
 }
 

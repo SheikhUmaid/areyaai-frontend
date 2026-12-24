@@ -85,5 +85,5 @@ export function useInfiniteScroll(activeTab, filters = {}) {
         return () => observer.disconnect();
     }, [cursor, hasMore, fetchMore]);
 
-    return { prompts, loading, error, hasMore, loaderRef };
+    return { prompts, loading, error, hasMore, loaderRef, retry: () => fetchMore(cursor) };
 }

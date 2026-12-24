@@ -1,360 +1,124 @@
-import { FiChevronDown, FiSend, FiX, FiImage, FiVideo, FiCheck } from 'react-icons/fi';
-import { usePublishPrompt } from '../hooks/usePublishPrompt';
+import { FiImage, FiSend, FiUploadCloud, FiVideo, FiX } from 'react-icons/fi'
+import { COVER_TYPES, MAX_COVER_MB, usePublishPrompt } from '../hooks/usePublishPrompt'
+import { AI_TOOLS, CATEGORIES } from '../data/promptOptions'
 
-const AI_TOOLS = ['ChatGPT', 'Gemini', 'Claude', 'Midjourney', 'Perplexity', 'GitHub Copilot'];
-const CATEGORIES = [
-    { value: 'development', label: 'Development & Coding' },
-    { value: 'design', label: 'UI/UX & Design' },
-    { value: 'writing', label: 'Content Writing' },
-    { value: 'marketing', label: 'Marketing & SEO' },
-    { value: 'productivity', label: 'Productivity' },
-];
+const input = 'mt-2 block w-full min-w-0 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-3 font-normal text-stone-900 placeholder:text-stone-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-3 focus:ring-blue-100'
+const choice = 'flex min-h-11 items-center justify-center gap-2 rounded-xl border border-stone-200 bg-white px-2 text-sm font-medium text-stone-700 hover:border-blue-300 aria-pressed:border-blue-500 aria-pressed:bg-blue-50 aria-pressed:text-blue-700'
 
 export default function PublishPrompt() {
-    const {
-        formData,
-        setFormData,
-        imagePreview,
-        isVideo,
-        uploadProgress,
-        publishProgress,
-        submitting,
-        loadingData,
-        isEditMode,
-        fileInputRef,
-        handleChange,
-        handleToolSelect,
-        handleImageChange,
-        handleDrop,
-        handleRemoveImage,
-        handleSubmit,
-        handleCancel,
-    } = usePublishPrompt();
+  const {
+    formData, setFormData, imagePreview, isVideo, publishProgress, submitting, loadingData,
+    isEditMode, fileInputRef, handleChange, handleToolSelect, handleImageChange, handleDrop,
+    handleRemoveImage, handleSubmit, handleCancel,
+  } = usePublishPrompt()
 
-    if (loadingData) {
-        return (
-            <div className="min-h-screen bg-stone-50 flex items-center justify-center">
-                <div className="w-8 h-8 border-4 border-stone-300 border-t-stone-900 rounded-full animate-spin"></div>
+  if (loadingData) return <p role="status" className="p-10 text-center">Loading prompt…</p>
+
+  return (
+    <div className="mx-auto max-w-3xl px-3 py-5 sm:px-6 sm:py-9">
+      <header className="mb-5 px-1 sm:mb-7">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{isEditMode ? 'Edit prompt' : 'Publish a prompt'}</h1>
+        <p className="mt-1.5 text-sm text-stone-600 sm:text-base">
+          {isEditMode ? 'Update the details of your prompt.' : 'Share the prompt and an example of what it creates.'}
+        </p>
+      </header>
+
+      <form onSubmit={handleSubmit} aria-busy={submitting}
+        className="space-y-6 rounded-2xl border border-stone-200 bg-white p-4 text-sm font-medium shadow-xs sm:rounded-3xl sm:p-8">
+        <label className="block">
+          Title
+          <input className={input} name="promptTitle" value={formData.promptTitle} onChange={handleChange}
+            placeholder="Golden hour portrait" required />
+        </label>
+        <label className="block">
+          Short description
+          <textarea className={input + ' resize-y'} name="promptDescription" value={formData.promptDescription}
+            rows={2} onChange={handleChange} placeholder="What does your prompt create?" required />
+        </label>
+
+        <section aria-labelledby="cover-title">
+          <h2 id="cover-title" className="mb-2">Cover image or video</h2>
+          {imagePreview ? (
+            <div className="relative overflow-hidden rounded-xl bg-stone-100">
+              {isVideo ? (
+                <video src={imagePreview} className="max-h-72 w-full object-contain" controls playsInline muted />
+              ) : (
+                <img src={imagePreview} alt="Cover preview" className="max-h-72 w-full object-contain" />
+              )}
+              {!isEditMode && (
+                <button type="button" aria-label="Remove cover" onClick={handleRemoveImage}
+                  className="absolute top-2 right-2 grid size-11 place-items-center rounded-full bg-white shadow-sm">
+                  <FiX size={19} />
+                </button>
+              )}
             </div>
-        );
-    }
+          ) : !isEditMode && (
+            <button type="button" onClick={() => fileInputRef.current?.click()} onDrop={handleDrop}
+              onDragOver={event => event.preventDefault()}
+              className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-blue-300 bg-blue-50/60 px-3 py-6 text-center text-blue-700 hover:bg-blue-50 sm:py-9">
+              <FiUploadCloud size={26} />
+              <span>Choose a file<span className="hidden sm:inline"> or drag it here</span></span>
+              <span className="text-xs leading-5 font-normal text-stone-600">JPG, PNG, WebP, GIF, MP4, WebM or OGG · Up to {MAX_COVER_MB} MB</span>
+            </button>
+          )}
+          {isEditMode ? (
+            <p className="mt-2 text-sm font-normal text-stone-500">The cover stays the same when editing.</p>
+          ) : (
+            <input ref={fileInputRef} type="file" accept={COVER_TYPES.join(',')} hidden onChange={handleImageChange} />
+          )}
+        </section>
 
-    return (
-        <div className="min-h-screen bg-stone-50 font-sans text-stone-900 py-12 px-4 sm:px-6 lg:px-8">
-
-            {/* Publishing Progress Overlay */}
-            {submitting && (
-                <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex flex-col items-center justify-center gap-5">
-                    <div className="bg-white rounded-2xl p-8 w-full max-w-sm mx-4 shadow-2xl text-center space-y-4">
-                        <div className="w-14 h-14 mx-auto rounded-full bg-stone-100 flex items-center justify-center">
-                            {publishProgress === 100 ? (
-                                <FiCheck className="text-2xl text-emerald-500" />
-                            ) : (
-                                <div className="w-7 h-7 border-4 border-stone-200 border-t-stone-900 rounded-full animate-spin" />
-                            )}
-                        </div>
-                        <div>
-                            <p className="font-bold text-stone-900 text-lg">
-                                {publishProgress === 100
-                                    ? (isEditMode ? 'Updated!' : 'Published!')
-                                    : (isEditMode ? 'Updating your prompt...' : 'Publishing your prompt...')}
-                            </p>
-                            <p className="text-sm text-stone-400 mt-1">
-                                {publishProgress < 100
-                                    ? 'Uploading to the server, hang tight...'
-                                    : 'Redirecting you now...'}
-                            </p>
-                        </div>
-                        {/* Progress Bar */}
-                        <div className="w-full bg-stone-100 rounded-full h-2 overflow-hidden">
-                            <div
-                                className="bg-stone-900 h-2 rounded-full transition-all duration-300 ease-out"
-                                style={{ width: `${publishProgress}%` }}
-                            />
-                        </div>
-                        <p className="text-xs text-stone-400">{publishProgress}%</p>
-                    </div>
-                </div>
-            )}
-
-            <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-stone-200 shadow-sm p-8 sm:p-12">
-
-                {/* Header Section */}
-                <div className="mb-10 pb-6 border-b border-stone-100">
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 mb-1">
-                        {isEditMode ? 'Edit Prompt' : 'Publish a Prompt'}
-                    </h1>
-                    <p className="text-sm text-stone-500">
-                        {isEditMode ? 'Update your prompt details below.' : 'Share your AI prompt with the community.'}
-                    </p>
-                </div>
-
-                <form onSubmit={handleSubmit} className="space-y-8">
-
-                    {/* SECTION 1: Basic Information */}
-                    <div className="space-y-4">
-                        <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-400">
-                            Basic Information
-                        </h2>
-
-                        {/* Prompt Title */}
-                        <div>
-                            <label className="block text-sm font-semibold text-stone-800 mb-1">
-                                Prompt Title <span className="text-red-500">*</span>
-                            </label>
-                            <p className="text-xs text-stone-400 mb-2">A clear and descriptive title.</p>
-                            <input
-                                type="text"
-                                name="promptTitle"
-                                placeholder="e.g. React Native App Architecture Generator"
-                                value={formData.promptTitle}
-                                onChange={handleChange}
-                                className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 focus:bg-white transition-all placeholder:text-stone-400"
-                                required
-                            />
-                        </div>
-
-                        {/* Short Description */}
-                        <div>
-                            <label className="block text-sm font-semibold text-stone-800 mb-1">
-                                Short Description <span className="text-red-500">*</span>
-                            </label>
-                            <p className="text-xs text-stone-400 mb-2">Briefly explain what your prompt does.</p>
-                            <input
-                                type="text"
-                                name="promptDescription"
-                                placeholder="Write a short summary of your prompt..."
-                                value={formData.promptDescription}
-                                onChange={handleChange}
-                                className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 focus:bg-white transition-all placeholder:text-stone-400"
-                                required
-                            />
-                        </div>
-                    </div>
-
-                    {/* SECTION 2: Cover Image / Video */}
-                    <div className="space-y-4 pt-4 border-t border-stone-100">
-                        <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-400">
-                            Cover Media
-                        </h2>
-                        <div>
-                            <label className="block text-sm font-semibold text-stone-800 mb-1">
-                                Cover Image or Video {isEditMode ? '' : <span className="text-red-500">*</span>}
-                            </label>
-                            <p className="text-xs text-stone-400 mb-3">
-                                {isEditMode
-                                    ? 'Cover media cannot be changed while editing.'
-                                    : 'Upload an image or video. (JPG, PNG, WebP, MP4, WebM)'}
-                            </p>
-
-                            {imagePreview ? (
-                                /* Media Preview */
-                                <div className="space-y-3">
-                                    <div className="relative rounded-2xl overflow-hidden border border-stone-200 bg-stone-100">
-                                        {isVideo ? (
-                                            <video
-                                                src={imagePreview}
-                                                className="w-full max-h-72 object-cover"
-                                                controls
-                                                muted
-                                            />
-                                        ) : (
-                                            <img
-                                                src={imagePreview}
-                                                alt="Cover preview"
-                                                className="w-full max-h-72 object-cover"
-                                            />
-                                        )}
-                                        {!isEditMode && (
-                                            <button
-                                                type="button"
-                                                onClick={handleRemoveImage}
-                                                className="absolute top-3 right-3 w-8 h-8 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center text-stone-700 hover:bg-white shadow-md transition-all"
-                                            >
-                                                <FiX className="text-sm" />
-                                            </button>
-                                        )}
-                                    </div>
-
-                                    {/* Upload Progress Bar */}
-                                    {uploadProgress > 0 && uploadProgress < 100 && (
-                                        <div className="space-y-1.5">
-                                            <div className="flex justify-between text-xs text-stone-500">
-                                                <span>Uploading {isVideo ? 'video' : 'image'}...</span>
-                                                <span>{uploadProgress}%</span>
-                                            </div>
-                                            <div className="w-full bg-stone-100 rounded-full h-1.5 overflow-hidden">
-                                                <div
-                                                    className="bg-stone-900 h-1.5 rounded-full transition-all duration-150 ease-out"
-                                                    style={{ width: `${uploadProgress}%` }}
-                                                />
-                                            </div>
-                                        </div>
-                                    )}
-                                    {uploadProgress === 100 && (
-                                        <div className="flex items-center gap-2 text-xs text-emerald-600 font-medium">
-                                            <FiCheck className="text-base" />
-                                            {isVideo ? 'Video' : 'Image'} ready to publish
-                                        </div>
-                                    )}
-                                </div>
-                            ) : (
-                                /* Drag & Drop Box */
-                                <div
-                                    className="border-2 border-dashed border-stone-300 hover:border-stone-500 rounded-2xl p-10 text-center bg-stone-50/50 transition-all cursor-pointer flex flex-col items-center justify-center gap-2"
-                                    onClick={() => fileInputRef.current?.click()}
-                                    onDrop={handleDrop}
-                                    onDragOver={(e) => e.preventDefault()}
-                                >
-                                    <div className="w-11 h-11 rounded-full bg-white shadow-xs border border-stone-200 flex items-center justify-center text-stone-500 mb-1">
-                                        <FiImage className="text-xl" />
-                                    </div>
-                                    <p className="text-sm font-semibold text-stone-700">
-                                        Click to upload or drag & drop
-                                    </p>
-                                    <p className="text-xs text-stone-400">JPG, PNG, WebP, MP4, WebM · Max 10MB</p>
-                                </div>
-                            )}
-
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
-                                className="hidden"
-                                onChange={handleImageChange}
-                            />
-                        </div>
-                    </div>
-
-                    {/* SECTION 3: Prompt Content */}
-                    <div className="space-y-4 pt-4 border-t border-stone-100">
-                        <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-400">
-                            Prompt Content
-                        </h2>
-
-                        {/* Prompt Body */}
-                        <div>
-                            <label className="block text-sm font-semibold text-stone-800 mb-1">
-                                Prompt <span className="text-red-500">*</span>
-                            </label>
-                            <p className="text-xs text-stone-400 mb-2">
-                                Write or paste your complete AI prompt. Be clear and specific.
-                            </p>
-                            <textarea
-                                name="promptContent"
-                                rows="6"
-                                placeholder="e.g. You are an expert UI/UX designer. Your task is to..."
-                                value={formData.promptContent}
-                                onChange={handleChange}
-                                className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 focus:bg-white transition-all placeholder:text-stone-400 resize-y"
-                                required
-                            />
-                        </div>
-
-                        {/* Prompt Type */}
-                        <div>
-                            <label className="block text-sm font-semibold text-stone-800 mb-1">
-                                Prompt Type <span className="text-red-500">*</span>
-                            </label>
-                            <p className="text-xs text-stone-400 mb-3">Does this prompt generate images or videos?</p>
-                            <div className="flex items-center bg-stone-100 p-1 rounded-full border border-stone-200 w-fit">
-                                <button
-                                    type="button"
-                                    onClick={() => setFormData(prev => ({ ...prev, type: 'image' }))}
-                                    className={`flex items-center gap-1.5 px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-                                        formData.type === 'image'
-                                            ? 'bg-stone-900 text-white shadow-sm'
-                                            : 'text-stone-600 hover:text-stone-900'
-                                    }`}
-                                >
-                                    <FiImage className="text-base" /> Image
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setFormData(prev => ({ ...prev, type: 'video' }))}
-                                    className={`flex items-center gap-1.5 px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-                                        formData.type === 'video'
-                                            ? 'bg-stone-900 text-white shadow-sm'
-                                            : 'text-stone-600 hover:text-stone-900'
-                                    }`}
-                                >
-                                    <FiVideo className="text-base" /> Videos
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Select an AI Tool */}
-                        <div>
-                            <label className="block text-sm font-semibold text-stone-800 mb-1">
-                                Select an AI Tool <span className="text-red-500">*</span>
-                            </label>
-                            <p className="text-xs text-stone-400 mb-3">Which AI model is this prompt designed for?</p>
-                            <div className="flex flex-wrap gap-2">
-                                {AI_TOOLS.map((tool) => (
-                                    <button
-                                        type="button"
-                                        key={tool}
-                                        onClick={() => handleToolSelect(tool)}
-                                        className={`px-4 py-2 rounded-full text-xs font-semibold transition-all border ${
-                                            formData.aiTool === tool
-                                                ? 'bg-stone-900 text-white border-stone-900 shadow-sm'
-                                                : 'bg-white text-stone-600 border-stone-200 hover:border-stone-400'
-                                        }`}
-                                    >
-                                        {tool}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Category Dropdown */}
-                        <div>
-                            <label className="block text-sm font-semibold text-stone-800 mb-1">
-                                Category <span className="text-red-500">*</span>
-                            </label>
-                            <p className="text-xs text-stone-400 mb-2">Select the category that best describes your prompt.</p>
-                            <div className="relative max-w-xs">
-                                <select
-                                    name="category"
-                                    value={formData.category}
-                                    onChange={handleChange}
-                                    className="w-full appearance-none px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 focus:bg-white transition-all text-stone-700 cursor-pointer pr-10"
-                                    required
-                                >
-                                    <option value="" disabled>Choose a category</option>
-                                    {CATEGORIES.map((c) => (
-                                        <option key={c.value} value={c.value}>{c.label}</option>
-                                    ))}
-                                </select>
-                                <div className="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-stone-500">
-                                    <FiChevronDown />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Action Buttons */}
-                    <div className="flex items-center gap-4 pt-6 border-t border-stone-100">
-                        <button
-                            type="submit"
-                            disabled={submitting}
-                            className="flex items-center justify-center gap-2 py-3 px-8 bg-stone-900 hover:bg-black text-white rounded-2xl font-medium text-sm transition-all shadow-lg shadow-stone-900/10 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed"
-                        >
-                            <FiSend className="text-xs" />
-                            <span>{isEditMode ? 'Update Prompt' : 'Publish Prompt'}</span>
-                        </button>
-                        <button
-                            type="button"
-                            disabled={submitting}
-                            onClick={handleCancel}
-                            className="py-3 px-6 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-2xl font-medium text-sm transition-all active:scale-[0.99] disabled:opacity-60"
-                        >
-                            Cancel
-                        </button>
-                    </div>
-
-                </form>
-            </div>
+        <label className="block">
+          Prompt
+          <textarea className={input + ' resize-y leading-relaxed'} name="promptContent" value={formData.promptContent}
+            rows={5} onChange={handleChange} placeholder="Write or paste your full prompt here…" required />
+        </label>
+        <fieldset>
+          <legend className="mb-2">Prompt type</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {[['image', FiImage, 'Image'], ['video', FiVideo, 'Video']].map(([type, Icon, label]) => (
+              <button type="button" className={choice + ' disabled:cursor-not-allowed disabled:opacity-50'} key={type}
+                disabled={!isEditMode && isVideo && type === 'image'}
+                aria-pressed={formData.type === type} onClick={() => setFormData({ ...formData, type })}>
+                <Icon aria-hidden size={17} /> {label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="mb-2">AI tool</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {AI_TOOLS.map(tool => (
+              <button type="button" key={tool} aria-pressed={formData.aiTool === tool} className={choice}
+                onClick={() => handleToolSelect(tool)}>{tool}</button>
+            ))}
+          </div>
+        </fieldset>
+        <label className="block">
+          Category
+          <select className={input} name="category" value={formData.category} onChange={handleChange} required>
+            <option value="" disabled>Choose a category</option>
+            {CATEGORIES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <div className="flex flex-col gap-2 border-t border-stone-100 pt-5 sm:flex-row sm:justify-end">
+          <button type="submit" disabled={submitting}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-white hover:bg-blue-700 disabled:opacity-60 sm:order-last">
+            <FiSend size={16} /> {isEditMode ? 'Save changes' : 'Publish prompt'}
+          </button>
+          <button type="button" disabled={submitting} onClick={handleCancel}
+            className="min-h-12 rounded-xl px-6 text-stone-600 hover:bg-stone-100">Cancel</button>
         </div>
-    );
+      </form>
+      {submitting && (
+        <div role="status" className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-xs rounded-2xl bg-white p-7 text-center font-medium shadow-xl">
+            {isEditMode ? 'Saving changes…' : publishProgress === 100 ? 'Publishing prompt…' : `Uploading cover… ${publishProgress}%`}
+            <progress aria-label="Publishing" max={100} value={isEditMode || publishProgress === 100 ? undefined : publishProgress}
+              className="mt-3 block h-2 w-full accent-blue-600" />
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }

@@ -8,7 +8,7 @@ import {
     FiBookmark,
     FiAlertCircle,
 } from 'react-icons/fi';
-import { BsStars, BsCheckCircleFill } from 'react-icons/bs';
+import { BsStars } from 'react-icons/bs';
 import { toast } from 'sonner';
 import api from '../services/api';
 import { toggleLike, toggleSave, deletePrompt } from '../services/promptService';
@@ -18,7 +18,6 @@ import ConfirmModal from './ConfirmModal';
 import LoginModal from './LoginModal';
 import ImageCard from './imageCard';
 
-// â”€â”€ Skeleton loader â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function Skeleton() {
     return (
         <div className="h-screen bg-white flex animate-pulse">
@@ -37,7 +36,6 @@ function Skeleton() {
     );
 }
 
-// â”€â”€ Main Component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function PromptDetails() {
     const { id } = useParams();
     return <Details key={id} id={id} />;
@@ -173,11 +171,11 @@ function Details({ id }) {
     return (
         <div className="min-h-screen bg-white font-sans text-stone-900 flex flex-col">
 
-            {/* â”€â”€ Top bar: Back (left) + Owner Actions (right) â”€â”€ */}
             <div className="flex items-center justify-between px-6 py-3 border-b border-stone-100 shrink-0">
                 <button
                     onClick={() => navigate(-1)}
-                    className="w-9 h-9 flex items-center justify-center bg-stone-100 hover:bg-stone-200 rounded-full transition-colors"
+                    aria-label="Back"
+                    className="w-11 h-11 flex items-center justify-center bg-stone-100 hover:bg-stone-200 rounded-full transition-colors"
                 >
                     <FiChevronLeft className="text-lg text-stone-700" />
                 </button>
@@ -203,13 +201,13 @@ function Details({ id }) {
             {/* Main 50/50 split */}
             <div className="flex flex-col lg:flex-row flex-1 min-h-0">
 
-                {/* â”€â”€ Left: Cover Image (sticky) â”€â”€ */}
                 <div className="w-full lg:w-1/2 lg:sticky lg:top-0 lg:h-screen flex items-center justify-center bg-stone-50 overflow-hidden">
                     {data.type === 'video' ? (
                         <video
                             src={data.coverImage}
-                            className="w-full h-full object-contain"
+                            className="w-full h-full max-h-[55dvh] lg:max-h-none object-contain"
                             controls
+                            playsInline
                             autoPlay
                             loop
                             muted
@@ -218,35 +216,23 @@ function Details({ id }) {
                         <img
                             src={data.coverImage}
                             alt={data.promptTitle}
-                            className="w-full h-full object-contain"
+                            className="w-full h-full max-h-[55dvh] lg:max-h-none object-contain"
                         />
                     )}
                 </div>
 
-                {/* â”€â”€ Right: Scrollable Details â”€â”€ */}
-                <div className="w-full lg:w-1/2 px-6 sm:px-10 py-10 overflow-y-auto">
+                <div className="w-full lg:w-1/2 px-4 sm:px-8 py-6 sm:py-10 wrap-anywhere">
 
                     <div className="max-w-xl">
 
-                        {/* Author row */}
-                        <div className="flex items-center justify-between mb-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                             <div className="flex items-center gap-2.5">
-                                <img
-                                    src={`https://ui-avatars.com/api/?name=${encodeURIComponent(data.userId?.fullName || 'User')}&background=e7e5e4&color=57534e&size=64`}
-                                    alt={data.userId?.fullName}
-                                    className="w-9 h-9 rounded-full object-cover"
-                                />
-                                <div>
-                                    <p className="text-sm font-semibold text-stone-900 leading-tight flex items-center gap-1">
-                                        {data.userId?.fullName || 'Unknown Creator'}
-                                        <BsCheckCircleFill className="text-blue-500 text-xs" />
-                                    </p>
-                                    <p className="text-xs text-stone-400">{data.userId?.email || ''}</p>
-                                </div>
+                                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-100 font-semibold text-blue-800" aria-hidden>
+                                    {data.userId?.fullName?.trim().charAt(0).toUpperCase() || '?'}
+                                </span>
+                                <p className="text-sm font-medium">{data.userId?.fullName || 'Unknown creator'}</p>
                             </div>
-
-                            {/* Tags only â€” owner actions moved to top bar */}
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                                 <span className="flex items-center gap-1 px-3 py-1 bg-stone-100 text-stone-700 rounded-full text-xs font-semibold">
                                     <BsStars className="text-amber-500" /> {data.aiTool}
                                 </span>
@@ -292,7 +278,7 @@ function Details({ id }) {
                         </div>
 
                         {/* Action buttons */}
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3 [&>button]:min-h-11 [&>button]:flex-auto [&>button]:justify-center">
                             <button
                                 onClick={handleSave}
                                 disabled={actionLoading === 'save'}
@@ -313,7 +299,7 @@ function Details({ id }) {
                                 {!user ? (
                                     <>
                                         <FiCopy />
-                                        Login to Copy Prompt
+                                        Log in to copy
                                     </>
                                 ) : copied ? (
                                     <><FiCheck className="text-emerald-400" /> Copied!</>
@@ -327,8 +313,7 @@ function Details({ id }) {
                 </div>
             </div>
 
-            {/* â”€â”€ Related Prompts (full width, below split) â”€â”€ */}
-            <div className="px-6 sm:px-10 py-12 border-t border-stone-100">
+            <div className="px-4 sm:px-10 py-8 border-t border-stone-100">
                 <h2 className="text-base font-bold text-stone-900 mb-6">
                     Related Prompts in {data.category}
                 </h2>
@@ -337,7 +322,7 @@ function Details({ id }) {
                         <div className="w-6 h-6 border-4 border-stone-200 border-t-stone-900 rounded-full animate-spin" />
                     </div>
                 ) : relatedPrompts.length > 0 ? (
-                    <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 [column-fill:_balance]">
+                    <div className="prompt-grid">
                         {relatedPrompts.map((item) => (
                             <div key={item._id} className="mb-4 break-inside-avoid">
                                 <ImageCard item={item} />

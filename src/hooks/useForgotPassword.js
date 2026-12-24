@@ -26,5 +26,6 @@ export function useForgotPassword() {
         isLoading,
         error,
         isSent,
+        editAddress: () => { setIsSent(false); setError(null); },
     };
 }

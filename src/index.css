@@ -70,6 +70,29 @@
 }
 
 button:not(:disabled) { cursor: pointer; }
+:root {
+  --mobile-nav: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+}
+@media (width < 48rem) {
+  html { scroll-padding-bottom: calc(var(--mobile-nav) + 1rem); }
+  input, textarea, select { font-size: 1rem; }
+}
+.auth-input {
+  @apply mt-1.5 min-h-12 w-full rounded-xl border border-stone-200 bg-stone-50 px-4 font-normal placeholder:text-stone-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-3 focus:ring-blue-100;
+}
+.auth-submit {
+  @apply flex min-h-12 w-full items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60;
+}
+.prompt-grid {
+  columns: 2;
+  column-gap: 0.75rem;
+}
+@media (width >= 64rem) {
+  .prompt-grid { columns: 3; column-gap: 1rem; }
+}
+@media (width >= 80rem) {
+  .prompt-grid { columns: 4; }
+}
 :focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

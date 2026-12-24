@@ -61,10 +61,10 @@ function AppInner() {
 
           {/* Protected Routes */}
           <Route path="/saved" element={<ProtectedRoute><SavedPage /></ProtectedRoute>} />
-          <Route path="/create-post" element={<ProtectedRoute><PublishPrompt /></ProtectedRoute>} />
+          <Route path="/create-post" element={<Navigate to="/publish" replace />} />
           <Route path="/publish" element={<ProtectedRoute><PublishPrompt /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-          <Route path="/edit-prompt/:id" element={<ProtectedRoute><PublishPrompt /></ProtectedRoute>} />
+          <Route path="/edit-prompt/:id" element={<ProtectedRoute><PublishPrompt key="edit" /></ProtectedRoute>} />
         </Route>
 
         {/* Fallback routes */}
@@ -77,7 +77,7 @@ function AppInner() {
 function App() {
   return (
     <BrowserRouter>
-      <Toaster position="bottom-center" richColors />
+      <Toaster position="top-center" richColors />
       <AppInner />
     </BrowserRouter>
   );

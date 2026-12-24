@@ -1,32 +1,26 @@
-import { Link } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
-import { FiLock } from 'react-icons/fi';
+import { Link, useLocation } from 'react-router-dom'
+import { FiLock } from 'react-icons/fi'
+import { useAuth } from '../hooks/useAuth'
 
 export default function ProtectedRoute({ children }) {
-    const { user, isLoading } = useAuth();
+  const { user, isLoading } = useAuth()
+  const { pathname } = useLocation()
+  if (isLoading) return <p role="status" className="p-10 text-center">Loading…</p>
+  if (user) return children
 
-    if (isLoading) {
-        return (
-            <div className="min-h-[80vh] flex items-center justify-center text-stone-900">
-                <p>Loading...</p>
-            </div>
-        );
-    }
+  const reason = {
+    '/publish': 'Log in to publish a prompt',
+    '/saved': 'Log in to see saved prompts',
+    '/profile': 'Log in to see your profile',
+  }[pathname] || 'Log in to continue'
 
-    if (!user) {
-        return (
-            <div className="min-h-[80vh] flex flex-col items-center justify-center text-stone-900 gap-4">
-                <div className="p-4 bg-stone-200 rounded-full">
-                    <FiLock className="text-4xl text-stone-600" />
-                </div>
-                <h2 className="text-2xl font-bold">Please login to view this page</h2>
-                <p className="text-stone-500 mb-4">You need an account to access this feature.</p>
-                <Link to="/login" className="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors">
-                    Login Now
-                </Link>
-            </div>
-        );
-    }
-
-    return children;
+  return (
+    <div className="mx-auto flex min-h-[65dvh] max-w-md flex-col items-center justify-center px-6 py-12 text-center">
+      <span className="mb-5 rounded-2xl bg-blue-50 p-4 text-blue-700"><FiLock size={26} /></span>
+      <h1 className="text-2xl font-bold tracking-tight">{reason}</h1>
+      <p className="mt-2 mb-6 text-stone-600">Save, publish and manage prompts with your Areyaai account.</p>
+      <Link to="/login" state={{ from: pathname }} className="auth-submit">Log in</Link>
+      <Link to="/register" state={{ from: pathname }} className="mt-2 py-3 text-sm font-medium text-blue-700">Create an account</Link>
+    </div>
+  )
 }
